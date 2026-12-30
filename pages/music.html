@@ -2,26 +2,52 @@
 layout: default
 title: original music
 permalink: /music/
+
+# TO ADD A SONG: put the mp3 in assets/audio/, then copy one block below.
+# file must match the mp3's name exactly, including capitals and spaces.
+# artist and note are optional. No artist line means Jerry Mesner.
+# Don't use double quotes (") inside the quoted text. Apostrophes are fine.
+songs:
+  - title: "As Far As You Want To (Kris and Cal's Wedding Song)"
+    file: "As Far As You Want To.mp3"
+
+  - title: "Breathe Me Break Me"
+    file: "Breathe Me Break me.mp3"
+
+  - title: "Can I See You Tonite"
+    file: "Can I See You Tonite.mp3"
+
+  - title: "Christmas Theme for Grandma Ruth Doris"
+    file: "Christmas Theme for Grandma Ruth  Doris.mp3"
+
+  - title: "Don't Leave Me Alone"
+    file: "Don't Leave Me Alone.mp3"
+
+  - title: "Fire on the Mountain"
+    file: "Fire on the Mountain.mp3"
+
+  - title: "I'm Here"
+    file: "I'm here pre studio.mp3"
+    note: "Wrote this almost entirely in my head when I worked on the Royal Hudson. Steam-trained up Howe Sound, spending a good part of the trip with the conductor, George, who was # 3 for Seniority across BC Rail. Did the vox, drum machine, bass line, piano and lead."
+
+  - title: "Keepers of the Flame"
+    file: "Keepers of the Flame.mp3"
+
+  - title: "Martyr's Crown"
+    file: "Martyrs Crown.mp3"
+    artist: "Jerry Mesner & John Bell"
+
+  - title: "My Eyes, My Tears"
+    file: "My Eyes,  My Tears.mp3"
+
+  - title: "Odina"
+    file: "Odina.mp3"
 ---
 
-
-<!-- 
-  Add your music embeds here. Example format:
-
-  <ul class="music-list">
-    <li>
-      <strong>Song Title</strong>
-      <div class="music-embed">
-        <iframe src="YOUR_EMBED_URL" height="166" scrolling="no" frameborder="no" allow="autoplay"></iframe>
-      </div>
-    </li>
-  </ul>
-
-  Works with SoundCloud, Bandcamp, Spotify, YouTube, etc.
--->
-
 <ul class="music-list" id="music-list">
+  {% for song in page.songs %}
   <li>
-    <p><em>Music coming soon — add your embed links here.</em></p>
+    {% include audio-player.html title=song.title file=song.file artist=song.artist note=song.note %}
   </li>
+  {% endfor %}
 </ul>
