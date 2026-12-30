@@ -135,7 +135,7 @@
           
           <li><a href="/blog/perch">perch</a></li>
           
-          <li><a href="/blog/liminal-spaces">liminal spaces</a></li>
+          <li><a href="/blog/liminal-spaces"> spaces</a></li>
           
           <li><a href="/blog/gods-current-in-drag-redux">god’s Current in drag (redux)</a></li>
           
@@ -630,10 +630,12 @@
       <div class="sb-section">
         <button class="sb-section-btn" onclick="toggleSection(this)" aria-expanded="false">
           <span class="sb-label">christmas</span>
-          <span class="sb-count">5</span>
+          <span class="sb-count">6</span>
         </button>
         <ul class="sb-posts" hidden>
           
+          
+          <li><a href="/xmas/2026">2026</a></li>
           
           <li><a href="/xmas/2025">2025</a></li>
           
@@ -909,25 +911,380 @@ document.addEventListener('DOMContentLoaded', function() {
   <div class="page-layout">
     <main>
       <div class="site-wrap">
-        <!-- 
-  Add your music embeds here. Example format:
-
-  <ul class="music-list">
-    <li>
-      <strong>Song Title</strong>
-      <div class="music-embed">
-        <iframe src="YOUR_EMBED_URL" height="166" scrolling="no" frameborder="no" allow="autoplay"></iframe>
-      </div>
-    </li>
-  </ul>
-
-  Works with SoundCloud, Bandcamp, Spotify, YouTube, etc.
--->
-
-<ul class="music-list" id="music-list">
+        <ul class="music-list" id="music-list">
+  
   <li>
-    <p><em>Music coming soon — add your embed links here.</em></p>
+    <style>
+.ap-bar { display: flex; align-items: stretch; background: #1a1a19; color: #f5f3ef; }
+.ap-btn { flex: 0 0 3.2rem; min-height: 3.2rem; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-right: 1px solid #4a4a47; color: inherit; cursor: pointer; }
+.ap-btn:hover { background: #333331; }
+.ap-btn:focus-visible, .ap-seek:focus-visible { outline: 2px solid #c8a96e; outline-offset: -2px; }
+.ap-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.ap-pause, .ap-player.is-playing .ap-play { display: none; }
+.ap-player.is-playing .ap-pause { display: block; }
+.ap-main { flex: 1; min-width: 0; padding: 0.45rem 0.9rem 0.4rem; }
+.ap-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.ap-title { font-family: var(--font-body); font-size: 0.95rem; font-weight: 500; line-height: 1.3; }
+.ap-artist { font-family: var(--font-body); font-size: 0.75rem; line-height: 1.3; color: #b8b6b0; }
+.ap-time { flex: none; font-family: var(--font-ui); font-size: 0.6rem; color: #b8b6b0; white-space: nowrap; }
+.ap-seek { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 16px; margin: 0; background: transparent; cursor: pointer; --done: 0%; }
+.ap-seek::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(to right, #f5f3ef var(--done), #4a4a47 var(--done)); }
+.ap-seek::-moz-range-track { height: 2px; background: #4a4a47; }
+.ap-seek::-moz-range-progress { height: 2px; background: #f5f3ef; }
+.ap-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; margin-top: -4px; border-radius: 50%; background: #f5f3ef; }
+.ap-seek::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #f5f3ef; }
+.ap-below { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; margin-top: 0.5rem; }
+.ap-note { flex: 1; margin: 0; font-size: 0.95rem; line-height: 1.6; }
+.ap-link { flex: none; margin-left: auto; font-family: var(--font-ui); font-size: 0.6rem; color: var(--mid); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) {
+  .ap-below { flex-direction: column; gap: 0.4rem; }
+  .ap-link { align-self: flex-end; }
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var players = Array.prototype.slice.call(document.querySelectorAll('.ap-player'));
+  function clock(s) {
+    s = Math.floor(s || 0);
+    return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+  }
+  players.forEach(function (box) {
+    var audio = box.querySelector('audio');
+    var btn = box.querySelector('.ap-btn');
+    var seek = box.querySelector('.ap-seek');
+    var time = box.querySelector('.ap-time');
+    var name = box.querySelector('.ap-title').textContent;
+    var failed = false;
+
+    function draw() {
+      if (failed) return;
+      var known = isFinite(audio.duration) && audio.duration > 0;
+      var pct = known ? audio.currentTime / audio.duration * 100 : 0;
+      seek.value = pct;
+      seek.style.setProperty('--done', pct + '%');
+      seek.setAttribute('aria-valuetext', clock(audio.currentTime));
+      time.textContent = clock(audio.currentTime) + (known ? ' / ' + clock(audio.duration) : '');
+    }
+    function fail() {
+      failed = true;
+      box.classList.remove('is-playing');
+      time.textContent = "can't load this song";
+    }
+    btn.addEventListener('click', function () {
+      if (!audio.paused) { audio.pause(); return; }
+      if (audio.error) audio.load();
+      var p = audio.play();
+      if (p) p.catch(function (e) { if (e.name === 'NotSupportedError') fail(); });
+    });
+    seek.addEventListener('input', function () {
+      if (isFinite(audio.duration)) audio.currentTime = seek.value / 100 * audio.duration;
+      else draw();
+    });
+    audio.addEventListener('playing', function () { failed = false; draw(); });
+    audio.addEventListener('play', function () {
+      players.forEach(function (other) {
+        if (other !== box) other.querySelector('audio').pause();
+      });
+      box.classList.add('is-playing');
+      btn.setAttribute('aria-label', 'Pause ' + name);
+    });
+    audio.addEventListener('pause', function () {
+      box.classList.remove('is-playing');
+      btn.setAttribute('aria-label', 'Play ' + name);
+    });
+    audio.addEventListener('ended', function () { audio.currentTime = 0; });
+    audio.addEventListener('error', fail);
+    ['loadedmetadata', 'durationchange', 'timeupdate', 'seeked'].forEach(function (e) {
+      audio.addEventListener(e, draw);
+    });
+    if (audio.error) fail(); else draw();
+  });
+});
+</script>
+<div class="ap-player">
+  <div class="ap-bar">
+    <button class="ap-btn" type="button" aria-label="Play As Far As You Want To (Kris and Cal&#39;s Wedding Song)">
+      <svg class="ap-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>
+      <svg class="ap-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>
+    </button>
+    <div class="ap-main">
+      <div class="ap-top">
+        <div class="ap-title">As Far As You Want To (Kris and Cal&#39;s Wedding Song)</div>
+        <div class="ap-time">0:00</div>
+      </div>
+      <div class="ap-artist">Jerry Mesner</div>
+      <input class="ap-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in As Far As You Want To (Kris and Cal&#39;s Wedding Song)">
+    </div>
+  </div>
+  <audio preload="none" src="/assets/audio/As%20Far%20As%20You%20Want%20To.mp3"></audio>
+  <div class="ap-below">
+    
+    <a class="ap-link" href="/assets/audio/As%20Far%20As%20You%20Want%20To.mp3" download>download mp3</a>
+  </div>
+</div>
+
   </li>
+  
+  <li>
+    
+<div class="ap-player">
+  <div class="ap-bar">
+    <button class="ap-btn" type="button" aria-label="Play Breathe Me Break Me">
+      <svg class="ap-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>
+      <svg class="ap-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>
+    </button>
+    <div class="ap-main">
+      <div class="ap-top">
+        <div class="ap-title">Breathe Me Break Me</div>
+        <div class="ap-time">0:00</div>
+      </div>
+      <div class="ap-artist">Jerry Mesner</div>
+      <input class="ap-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in Breathe Me Break Me">
+    </div>
+  </div>
+  <audio preload="none" src="/assets/audio/Breathe%20Me%20Break%20me.mp3"></audio>
+  <div class="ap-below">
+    
+    <a class="ap-link" href="/assets/audio/Breathe%20Me%20Break%20me.mp3" download>download mp3</a>
+  </div>
+</div>
+
+  </li>
+  
+  <li>
+    
+<div class="ap-player">
+  <div class="ap-bar">
+    <button class="ap-btn" type="button" aria-label="Play Can I See You Tonite">
+      <svg class="ap-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>
+      <svg class="ap-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>
+    </button>
+    <div class="ap-main">
+      <div class="ap-top">
+        <div class="ap-title">Can I See You Tonite</div>
+        <div class="ap-time">0:00</div>
+      </div>
+      <div class="ap-artist">Jerry Mesner</div>
+      <input class="ap-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in Can I See You Tonite">
+    </div>
+  </div>
+  <audio preload="none" src="/assets/audio/Can%20I%20See%20You%20Tonite.mp3"></audio>
+  <div class="ap-below">
+    
+    <a class="ap-link" href="/assets/audio/Can%20I%20See%20You%20Tonite.mp3" download>download mp3</a>
+  </div>
+</div>
+
+  </li>
+  
+  <li>
+    
+<div class="ap-player">
+  <div class="ap-bar">
+    <button class="ap-btn" type="button" aria-label="Play Christmas Theme for Grandma Ruth Doris">
+      <svg class="ap-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>
+      <svg class="ap-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>
+    </button>
+    <div class="ap-main">
+      <div class="ap-top">
+        <div class="ap-title">Christmas Theme for Grandma Ruth Doris</div>
+        <div class="ap-time">0:00</div>
+      </div>
+      <div class="ap-artist">Jerry Mesner</div>
+      <input class="ap-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in Christmas Theme for Grandma Ruth Doris">
+    </div>
+  </div>
+  <audio preload="none" src="/assets/audio/Christmas%20Theme%20for%20Grandma%20Ruth%20%20Doris.mp3"></audio>
+  <div class="ap-below">
+    
+    <a class="ap-link" href="/assets/audio/Christmas%20Theme%20for%20Grandma%20Ruth%20%20Doris.mp3" download>download mp3</a>
+  </div>
+</div>
+
+  </li>
+  
+  <li>
+    
+<div class="ap-player">
+  <div class="ap-bar">
+    <button class="ap-btn" type="button" aria-label="Play Don&#39;t Leave Me Alone">
+      <svg class="ap-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>
+      <svg class="ap-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>
+    </button>
+    <div class="ap-main">
+      <div class="ap-top">
+        <div class="ap-title">Don&#39;t Leave Me Alone</div>
+        <div class="ap-time">0:00</div>
+      </div>
+      <div class="ap-artist">Jerry Mesner</div>
+      <input class="ap-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in Don&#39;t Leave Me Alone">
+    </div>
+  </div>
+  <audio preload="none" src="/assets/audio/Don't%20Leave%20Me%20Alone.mp3"></audio>
+  <div class="ap-below">
+    
+    <a class="ap-link" href="/assets/audio/Don't%20Leave%20Me%20Alone.mp3" download>download mp3</a>
+  </div>
+</div>
+
+  </li>
+  
+  <li>
+    
+<div class="ap-player">
+  <div class="ap-bar">
+    <button class="ap-btn" type="button" aria-label="Play Fire on the Mountain">
+      <svg class="ap-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>
+      <svg class="ap-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>
+    </button>
+    <div class="ap-main">
+      <div class="ap-top">
+        <div class="ap-title">Fire on the Mountain</div>
+        <div class="ap-time">0:00</div>
+      </div>
+      <div class="ap-artist">Jerry Mesner</div>
+      <input class="ap-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in Fire on the Mountain">
+    </div>
+  </div>
+  <audio preload="none" src="/assets/audio/Fire%20on%20the%20Mountain.mp3"></audio>
+  <div class="ap-below">
+    
+    <a class="ap-link" href="/assets/audio/Fire%20on%20the%20Mountain.mp3" download>download mp3</a>
+  </div>
+</div>
+
+  </li>
+  
+  <li>
+    
+<div class="ap-player">
+  <div class="ap-bar">
+    <button class="ap-btn" type="button" aria-label="Play I&#39;m Here">
+      <svg class="ap-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>
+      <svg class="ap-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>
+    </button>
+    <div class="ap-main">
+      <div class="ap-top">
+        <div class="ap-title">I&#39;m Here</div>
+        <div class="ap-time">0:00</div>
+      </div>
+      <div class="ap-artist">Jerry Mesner</div>
+      <input class="ap-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in I&#39;m Here">
+    </div>
+  </div>
+  <audio preload="none" src="/assets/audio/I'm%20here%20pre%20studio.mp3"></audio>
+  <div class="ap-below">
+    <p class="ap-note">Wrote this almost entirely in my head when I worked on the Royal Hudson. Steam-trained up Howe Sound, spending a good part of the trip with the conductor, George, who was # 3 for Seniority across BC Rail. Did the vox, drum machine, bass line, piano and lead.</p>
+    <a class="ap-link" href="/assets/audio/I'm%20here%20pre%20studio.mp3" download>download mp3</a>
+  </div>
+</div>
+
+  </li>
+  
+  <li>
+    
+<div class="ap-player">
+  <div class="ap-bar">
+    <button class="ap-btn" type="button" aria-label="Play Keepers of the Flame">
+      <svg class="ap-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>
+      <svg class="ap-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>
+    </button>
+    <div class="ap-main">
+      <div class="ap-top">
+        <div class="ap-title">Keepers of the Flame</div>
+        <div class="ap-time">0:00</div>
+      </div>
+      <div class="ap-artist">Jerry Mesner</div>
+      <input class="ap-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in Keepers of the Flame">
+    </div>
+  </div>
+  <audio preload="none" src="/assets/audio/Keepers%20of%20the%20Flame.mp3"></audio>
+  <div class="ap-below">
+    
+    <a class="ap-link" href="/assets/audio/Keepers%20of%20the%20Flame.mp3" download>download mp3</a>
+  </div>
+</div>
+
+  </li>
+  
+  <li>
+    
+<div class="ap-player">
+  <div class="ap-bar">
+    <button class="ap-btn" type="button" aria-label="Play Martyr&#39;s Crown">
+      <svg class="ap-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>
+      <svg class="ap-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>
+    </button>
+    <div class="ap-main">
+      <div class="ap-top">
+        <div class="ap-title">Martyr&#39;s Crown</div>
+        <div class="ap-time">0:00</div>
+      </div>
+      <div class="ap-artist">Jerry Mesner &amp; John Bell</div>
+      <input class="ap-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in Martyr&#39;s Crown">
+    </div>
+  </div>
+  <audio preload="none" src="/assets/audio/Martyrs%20Crown.mp3"></audio>
+  <div class="ap-below">
+    
+    <a class="ap-link" href="/assets/audio/Martyrs%20Crown.mp3" download>download mp3</a>
+  </div>
+</div>
+
+  </li>
+  
+  <li>
+    
+<div class="ap-player">
+  <div class="ap-bar">
+    <button class="ap-btn" type="button" aria-label="Play My Eyes, My Tears">
+      <svg class="ap-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>
+      <svg class="ap-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>
+    </button>
+    <div class="ap-main">
+      <div class="ap-top">
+        <div class="ap-title">My Eyes, My Tears</div>
+        <div class="ap-time">0:00</div>
+      </div>
+      <div class="ap-artist">Jerry Mesner</div>
+      <input class="ap-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in My Eyes, My Tears">
+    </div>
+  </div>
+  <audio preload="none" src="/assets/audio/My%20Eyes,%20%20My%20Tears.mp3"></audio>
+  <div class="ap-below">
+    
+    <a class="ap-link" href="/assets/audio/My%20Eyes,%20%20My%20Tears.mp3" download>download mp3</a>
+  </div>
+</div>
+
+  </li>
+  
+  <li>
+    
+<div class="ap-player">
+  <div class="ap-bar">
+    <button class="ap-btn" type="button" aria-label="Play Odina">
+      <svg class="ap-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1l11 7-11 7z"/></svg>
+      <svg class="ap-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1h4v14H3zM9 1h4v14H9z"/></svg>
+    </button>
+    <div class="ap-main">
+      <div class="ap-top">
+        <div class="ap-title">Odina</div>
+        <div class="ap-time">0:00</div>
+      </div>
+      <div class="ap-artist">Jerry Mesner</div>
+      <input class="ap-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in Odina">
+    </div>
+  </div>
+  <audio preload="none" src="/assets/audio/Odina.mp3"></audio>
+  <div class="ap-below">
+    
+    <a class="ap-link" href="/assets/audio/Odina.mp3" download>download mp3</a>
+  </div>
+</div>
+
+  </li>
+  
 </ul>
 
       </div>
@@ -1002,7 +1359,7 @@ document.addEventListener('DOMContentLoaded', function() {
           
           <li><a href="/blog/perch">perch</a></li>
           
-          <li><a href="/blog/liminal-spaces">liminal spaces</a></li>
+          <li><a href="/blog/liminal-spaces"> spaces</a></li>
           
           <li><a href="/blog/gods-current-in-drag-redux">god’s Current in drag (redux)</a></li>
           
@@ -1497,10 +1854,12 @@ document.addEventListener('DOMContentLoaded', function() {
       <div class="sb-section">
         <button class="sb-section-btn" onclick="toggleSection(this)" aria-expanded="false">
           <span class="sb-label">christmas</span>
-          <span class="sb-count">5</span>
+          <span class="sb-count">6</span>
         </button>
         <ul class="sb-posts" hidden>
           
+          
+          <li><a href="/xmas/2026">2026</a></li>
           
           <li><a href="/xmas/2025">2025</a></li>
           

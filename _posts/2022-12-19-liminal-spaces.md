@@ -1,5 +1,5 @@
 ---
-title: "liminal spaces"
+title: " spaces"
 date: 2022-12-19
 layout: post
 category: prose

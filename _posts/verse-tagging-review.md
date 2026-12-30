@@ -107,7 +107,7 @@ Scanned all 211 files in the prose category. 3 already tagged style: verse.
 - [ ] Fauline’s Garden  `(2020-04-14-faulines-garden.md)`
 - [ ] the relative, in drag  `(2020-12-11-the-relative-in-drag.md)`
 - [ ] breadcrumbs  `(2024-01-01-breadcrumbs.md)`
-- [ ] wrapped in her Everywhere  `(2022-08-11-wrapped-in-her-everywhere.md)`
+- [ ]   `(2022-08-11-wrapped-in-her-everywhere.md)`
 - [ ] god at the car dealership  `(2023-10-30-god-at-the-car-dealership.md)`
 
 ---
