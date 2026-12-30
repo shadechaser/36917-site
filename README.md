@@ -36,7 +36,7 @@ Stack: Jekyll ~4.3, Liquid 4.0.4, kramdown, jekyll-paginate. Ruby lives at `C:\R
 - Eulogies → `_eulogies/`
 
 **Making categories:**
-- Music → `music.html`
+- Music → `pages/music.html`, with the mp3s in `assets/audio/` (see "Adding a song" below)
 - Art → `art.html` — auto-generates a gallery grid from every image dropped into `assets/images/art/` via a `site.static_files` Liquid loop, with an EB Garamond lightbox. **No HTML edits needed** — just add images (lowercase, hyphen-separated names, optional numeric prefix to control order).
 
 **Standalone:**
@@ -74,6 +74,70 @@ The problem: a browser doesn't know the difference between the poet's intentiona
 
 Bottom line: turn `style: verse` **on** for anything where line breaks are doing intentional work (poems, lyrics, verse-y prose). Leave it **off** for regular prose paragraphs, where you don't want hanging indents.
 
+### Adding a song (mp3 + text)
+
+**1. Put the mp3 in the audio folder**
+
+```
+C:\Users\jerry\Documents\36917-site\assets\audio\
+```
+
+Copy it there, don't move it, so the original stays put. Each file must be under 100 MB. Anything pushed is public and downloadable.
+
+**2. Add the song to the music page**
+
+Open this in VS Code:
+
+```
+C:\Users\jerry\Documents\36917-site\pages\music.html
+```
+
+Copy a song block in the list at the top and change it:
+
+```yaml
+  - title: "Song Title"
+    file: "Song File Name.mp3"
+    artist: "Jerry Mesner & Someone Else"
+    note: "Text that shows under the song."
+```
+
+- `title` and `file` are required. `file` must match the mp3's name exactly, including capitals and spaces.
+- `artist` is optional. Leave it out and it says Jerry Mesner.
+- `note` is optional. To add text to a song that's already there, just add this line.
+- Songs show on the page in the same order as the list.
+
+**Rules, or the page can break:**
+- Line things up with spaces, not tabs, exactly like the other songs.
+- Keep each note on one line, with double quotes at both ends.
+- No double quotes inside the text. Single quotes and apostrophes are fine.
+- For a line break inside a note, type `<br>`.
+
+**3. Check it locally**
+
+Run `start.bat`, then open `http://localhost:4000/music/`.
+
+**4. Push it**
+
+Run these one at a time:
+
+```
+cd C:\Users\jerry\Documents\36917-site
+```
+
+```
+git add assets/audio pages/music.html
+```
+
+```
+git commit -m "add song"
+```
+
+```
+git push
+```
+
+If `git push` says "Everything up-to-date" and the song isn't on the site, the commit step got missed.
+
 ## Key Files — "Where Shit Goes"
 
 | File path | What's there |
@@ -87,6 +151,9 @@ Bottom line: turn `style: verse` **on** for anything where line breaks are doing
 | `_config.yml` | Site config; `hard_wrap: true` for kramdown |
 | `index.html` | Prose landing page ("I write a lot of prose..." text under the hero). To change that text, edit the `intro:` field in the front matter block at the top of the file. **Known bug:** YAML double-quote issue — wrap the outer string in single quotes instead of double quotes. |
 | `pages/lyrics.html`, `pages/eulogies.html` | Have `intro:` front matter added; actual intro text still pending |
+| `pages/music.html` | Music page. The song list (title, file, artist, note) is at the top of the file |
+| `_includes/audio-player.html` | The song player: black bar, play/pause, progress, download link. Its CSS and JS live in this file, not in `main.css` |
+| `assets/audio/` | The mp3 files |
 | `art.html` | Auto-gallery, see above |
 | `it-could-only-ever-be-this/index.html` | Standalone interactive piece, clean URL |
 
@@ -98,7 +165,6 @@ Bottom line: turn `style: verse` **on** for anything where line breaks are doing
 
 - [ ] **GitHub Pages deploy** — repo `36917-site` created, Git installed/configured, push sequence prepared but not yet executed. Domain is `36917.me`.
 - [ ] **Mandala at 207px** — needs checking on narrow/mobile screens for wrapping issues.
-- [ ] **Audio** — ~700MB of audio content to integrate. archive.org chosen as host (free, no cap, direct MP3 linking, no bandwidth throttling — beats Dropbox). Still need to build a reusable `_includes/audio-player.html` include.
 - [ ] **Six duplicate post filenames** need resolving:
   - In `_posts/`: `thanks-god`, `compassion`, `all-shall-be-well`, `gibbous-blessing`
   - In `_lyrics/`: `sleep-easy`, `i-dont-know-you`
